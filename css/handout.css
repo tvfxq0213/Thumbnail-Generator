@@ -190,6 +190,10 @@
   gap: 6px;
 }
 
+.a4-page__difficulty[hidden] {
+  display: none;
+}
+
 .a4-page__difficulty-label {
   font-size: 11px;
   color: #999999;

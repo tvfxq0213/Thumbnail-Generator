@@ -6,7 +6,7 @@
 - **여행 콘텐츠** — 업로드한 사진 위에 딤(dim) 처리 후 텍스트를 올리는 여행기/정보형(Q&A) 썸네일
 - **책 콘텐츠** — "○○권 추천" 류의 책 리스트/에세이 포스팅에 어울리는, 권수 배지 + 제목 + 블로그 주소가 들어간 텍스트 썸네일
 
-같은 저장소에서 **NHK Easy News 학습용 A4 핸드아웃(PDF) 생성기**(`handout.html`)와 **월간 일본어 복습 테스트 생성기**(`test.html`)도 함께 제공합니다. 사용법은 각각 [HANDOUT.md](HANDOUT.md), [TEST.md](TEST.md) 참고.
+같은 저장소에서 **NHK Easy News 학습용 A4 핸드아웃(PDF) 생성기**(`handout.html`), **노래가사로 배우는 일본어 핸드아웃(PDF) 생성기**(`song-handout.html`), **월간 일본어 복습 테스트 생성기**(`test.html`)도 함께 제공합니다. 사용법은 [HANDOUT.md](HANDOUT.md), [songhandout.md](songhandout.md), [TEST.md](TEST.md)를 참고하세요.
 
 빌드 과정 없는 순수 HTML/CSS/JS라 로컬 실행은 물론 **GitHub Pages로도 바로 배포**할 수 있습니다.
 
@@ -108,19 +108,24 @@ https://tvfxq0213.github.io/Thumbnail-Generator/
 Thumbnail-Generator/
 ├── index.html          # 메인 HTML (일본어 학습 + 여행 콘텐츠 폼/미리보기)
 ├── handout.html         # NHK Easy News A4 핸드아웃 생성기 (자세한 내용은 HANDOUT.md)
+├── song-handout.html    # 노래 일본어 2페이지 A4 핸드아웃 (자세한 내용은 songhandout.md)
+├── song-handout-json.json # 노래 핸드아웃 JSON 예시 데이터
 ├── test.html            # 월간 일본어 복습 테스트 생성기 (자세한 내용은 TEST.md)
 ├── css/
 │   ├── style.css       # BEM 방식 공통 스타일
 │   ├── handout.css     # 핸드아웃 A4 미리보기 스타일
+│   ├── song-handout.css # 노래 핸드아웃 미리보기 스타일
 │   └── test.css        # 복습 테스트 A4 미리보기 스타일
 ├── js/
 │   ├── app.js          # 썸네일 생성기 Vanilla JS (모듈화)
 │   ├── handout.js      # 핸드아웃 생성기 Vanilla JS (모듈화)
+│   ├── song-handout.js # 노래 핸드아웃 Vanilla JS (모듈화)
 │   └── test.js         # 복습 테스트 생성기 Vanilla JS (모듈화)
 ├── assets/
 │   └── logo.svg        # 로고 에셋
 ├── README.md
 ├── HANDOUT.md          # 핸드아웃 생성기 사용 가이드
+├── songhandout.md      # 노래 핸드아웃 생성기 사용 가이드
 └── TEST.md             # 복습 테스트 생성기 사용 가이드
 ```
 

@@ -34,6 +34,12 @@
         <h2 class="card__title" id="formTitle">핸드아웃 정보 입력</h2>
 
         <form class="form" id="handoutForm" novalidate>
+          <div class="form__group json-import">
+            <label class="form__label" for="handoutJsonFile">핸드아웃 JSON 파일 업로드</label>
+            <input class="form__input" type="file" id="handoutJsonFile" accept=".json,application/json">
+            <p class="json-import__hint" id="handoutJsonStatus" role="status" aria-live="polite">핸드아웃 JSON을 선택하면 입력값과 미리보기에 자동으로 반영됩니다.</p>
+          </div>
+
           <div class="form__group">
             <label class="form__label" for="brandText">상단 브랜드명</label>
             <input class="form__input" type="text" id="brandText" value="NHK EASY NEWS" maxlength="40">
@@ -141,14 +147,14 @@
               </div>
             </header>
 
-            <section class="a4-section">
+            <section class="a4-section" id="previewWordsSection">
               <h3 class="a4-section__title">오늘의 핵심 단어</h3>
               <div id="previewWords"></div>
             </section>
 
-            <hr class="a4-divider">
+            <hr class="a4-divider" id="previewWordsDivider">
 
-            <section class="a4-section">
+            <section class="a4-section" id="previewGrammarsSection">
               <h3 class="a4-section__title">문법</h3>
               <div id="previewGrammars"></div>
             </section>

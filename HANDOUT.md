@@ -20,6 +20,26 @@ start handout.html
 
 좌측 폼에 입력하면 우측 A4 미리보기에 실시간으로 반영됩니다.
 
+상단의 **핸드아웃 JSON 파일 업로드**에서 JSON 파일을 선택하면 브랜드명, 회차, 난이도, 단어, 문법, 핵심 문장, 문화 메모가 한 번에 적용됩니다. 파일에 없는 항목은 비우며, 브랜드명이 없거나 내용이 없는 단어·문법·문장·문화 섹션은 미리보기와 PDF에서 제목과 구분선까지 숨겨집니다. 파일 업로드는 기존 입력 내용을 대체합니다.
+
+```json
+{
+  "brandText": "NHK EASY NEWS",
+  "episodeNumber": 1,
+  "difficulty": 3,
+  "words": [
+    { "kanji": "開花", "furigana": "かいか", "meaning": "개화", "example": "桜が開花しました。", "exampleTranslation": "벚꽃이 피었습니다." }
+  ],
+  "grammars": [
+    { "pattern": "～ようになる", "example": "日本語が読めるようになりました。", "exampleTranslation": "일본어를 읽을 수 있게 되었습니다." }
+  ],
+  "reviews": ["今日は桜が開花しました。"],
+  "cultureNote": "일본에서는 벚꽃 개화를 봄의 시작으로 여깁니다."
+}
+```
+
+`words`와 `grammars`는 배열이며, 각 항목의 필드는 아래 JSON 일괄 입력에서 사용하는 형식과 같습니다. `reviews`는 최대 3개의 문장 배열입니다. `brandText`, `episodeNumber`, `difficulty`, `words`, `grammars`, `reviews`, `cultureNote`는 모두 선택 항목입니다.
+
 | 항목 | 설명 |
 |------|------|
 | 상단 브랜드명 / 회차 번호 | 브랜드명과 `No.001` 형식으로 고정 표시되는 회차 번호 |
@@ -82,7 +102,7 @@ start handout.html
 |------|------|
 | `handout.html` | 핸드아웃 생성기 마크업 (폼 + 미리보기) |
 | `css/handout.css` | A4 미리보기·반복 입력 카드 스타일 |
-| `js/handout.js` | 폼 상태 관리, 미리보기 렌더링, PDF 내보내기 로직 |
+| `js/handout.js` | 폼 상태 관리, JSON 파일 가져오기, 미리보기 렌더링, PDF 내보내기 로직 |
 
 ## 사용 라이브러리
 

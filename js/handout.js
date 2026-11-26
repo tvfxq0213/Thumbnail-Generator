@@ -8,6 +8,8 @@
    ========================================================================== */
 
 const dom = {
+  handoutJsonFile: document.getElementById("handoutJsonFile"),
+  handoutJsonStatus: document.getElementById("handoutJsonStatus"),
   brandText: document.getElementById("brandText"),
   episodeNumber: document.getElementById("episodeNumber"),
   difficultyStars: document.getElementById("difficultyStars"),
@@ -30,7 +32,10 @@ const dom = {
   previewEpisode: document.getElementById("previewEpisode"),
   previewDifficulty: document.getElementById("previewDifficulty"),
   previewDifficultyStars: document.getElementById("previewDifficultyStars"),
+  previewWordsSection: document.getElementById("previewWordsSection"),
+  previewWordsDivider: document.getElementById("previewWordsDivider"),
   previewWords: document.getElementById("previewWords"),
+  previewGrammarsSection: document.getElementById("previewGrammarsSection"),
   previewGrammars: document.getElementById("previewGrammars"),
   previewReviewDivider: document.getElementById("previewReviewDivider"),
   previewReviewSection: document.getElementById("previewReviewSection"),
@@ -450,11 +455,29 @@ function createExampleLine(example, translation) {
   return wrapper;
 }
 
+function hasWordContent(word) {
+  return Boolean(
+    word.kanji.trim() ||
+      word.furigana.trim() ||
+      word.meaning.trim() ||
+      word.example.trim() ||
+      word.exampleTranslation.trim()
+  );
+}
+
+function hasGrammarContent(grammar) {
+  return Boolean(
+    grammar.pattern.trim() ||
+      grammar.example.trim() ||
+      grammar.exampleTranslation.trim()
+  );
+}
+
 /** 핵심 단어 미리보기를 렌더링한다 (왼쪽: 단어·후리가나·뜻 / 오른쪽: 예문·해석) */
 function renderPreviewWords() {
   dom.previewWords.innerHTML = "";
 
-  words.forEach((word, index) => {
+  words.filter(hasWordContent).forEach((word, index) => {
     const block = document.createElement("div");
     block.className = "a4-word-block";
 
@@ -509,7 +532,7 @@ function renderPreviewWords() {
 function renderPreviewGrammars() {
   dom.previewGrammars.innerHTML = "";
 
-  grammars.forEach((grammar, index) => {
+  grammars.filter(hasGrammarContent).forEach((grammar, index) => {
     const block = document.createElement("div");
     block.className = "a4-grammar-block";
 
@@ -543,7 +566,6 @@ function renderPreviewReviews() {
     .map((value) => value.trim())
     .filter(Boolean);
 
-  dom.previewReviewDivider.hidden = reviews.length === 0;
   dom.previewReviewSection.hidden = reviews.length === 0;
 
   dom.previewReviewList.innerHTML = "";
@@ -569,7 +591,9 @@ function renderPreviewDifficulty() {
 
 /** 미리보기를 실시간 업데이트한다 */
 function updatePreview() {
-  dom.previewBrand.textContent = dom.brandText.value.trim() || "NHK EASY NEWS";
+  const brandText = dom.brandText.value.trim();
+  dom.previewBrand.textContent = brandText;
+  dom.previewBrand.hidden = !brandText;
   dom.previewEpisode.textContent = formatEpisodeNumber(dom.episodeNumber.value);
 
   renderPreviewDifficulty();
@@ -577,15 +601,28 @@ function updatePreview() {
   renderPreviewGrammars();
   renderPreviewReviews();
   renderPreviewCulture();
+  updatePreviewSections();
 }
 
 /** 일본 문화 알아보기 내용이 없으면 구분선과 섹션을 함께 숨긴다 */
 function renderPreviewCulture() {
   const note = dom.cultureNote.value.trim();
 
-  dom.previewCultureDivider.hidden = !note;
   dom.previewCultureSection.hidden = !note;
   dom.previewCultureNote.innerHTML = sanitizeCultureNote(note);
+}
+
+function updatePreviewSections() {
+  const hasWords = words.some(hasWordContent);
+  const hasGrammars = grammars.some(hasGrammarContent);
+  const hasReviews = [dom.review1.value, dom.review2.value, dom.review3.value].some((value) => value.trim());
+  const hasCulture = Boolean(dom.cultureNote.value.trim());
+
+  dom.previewWordsSection.hidden = !hasWords;
+  dom.previewGrammarsSection.hidden = !hasGrammars;
+  dom.previewWordsDivider.hidden = !hasWords || !hasGrammars;
+  dom.previewReviewDivider.hidden = !hasReviews || !(hasWords || hasGrammars);
+  dom.previewCultureDivider.hidden = !(hasWords || hasGrammars || hasReviews) || !hasCulture;
 }
 
 /* ==========================================================================
@@ -721,7 +758,103 @@ function handleQrUpload(file) {
   reader.readAsDataURL(file);
 }
 
+function getOptionalJsonText(data, key) {
+  const value = data[key];
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") {
+    throw new Error(`${key} 값은 문자열이어야 합니다.`);
+  }
+  return value.trim();
+}
+
+function normalizeJsonList(data, key, normalize, label) {
+  const value = data[key];
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) {
+    throw new Error(`${key} 값은 배열이어야 합니다.`);
+  }
+
+  return value.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error(`${index + 1}번째 ${label} 항목은 객체여야 합니다.`);
+    }
+    return normalize(item);
+  }).filter(Boolean);
+}
+
+async function handleHandoutJsonUpload(file) {
+  if (!file) return;
+
+  dom.handoutJsonStatus.textContent = "";
+  dom.handoutJsonFile.removeAttribute("aria-invalid");
+
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("JSON 최상위 값은 객체여야 합니다.");
+    }
+
+    const brandText = getOptionalJsonText(data, "brandText");
+    const episodeNumber = data.episodeNumber == null ? "" : String(data.episodeNumber);
+    if (episodeNumber && !/^\d{1,3}$/.test(episodeNumber)) {
+      throw new Error("episodeNumber 값은 0부터 999 사이의 숫자여야 합니다.");
+    }
+
+    const importedDifficulty = data.difficulty == null ? 0 : Number(data.difficulty);
+    if (!Number.isInteger(importedDifficulty) || importedDifficulty < 0 || importedDifficulty > MAX_DIFFICULTY) {
+      throw new Error(`difficulty 값은 0부터 ${MAX_DIFFICULTY} 사이의 정수여야 합니다.`);
+    }
+
+    let reviews;
+    if (data.reviews === undefined || data.reviews === null) {
+      reviews = [1, 2, 3].map((number) => getOptionalJsonText(data, `review${number}`));
+    } else {
+      if (!Array.isArray(data.reviews) || data.reviews.length > 3) {
+        throw new Error("reviews 값은 최대 3개의 문장으로 구성된 배열이어야 합니다.");
+      }
+      reviews = data.reviews.map((review, index) => {
+        if (typeof review !== "string") {
+          throw new Error(`${index + 1}번째 reviews 항목은 문자열이어야 합니다.`);
+        }
+        return review.trim();
+      });
+    }
+
+    const importedWords = normalizeJsonList(data, "words", normalizeWordItem, "단어");
+    const importedGrammars = normalizeJsonList(data, "grammars", normalizeGrammarItem, "문법");
+    const cultureNote = getOptionalJsonText(data, "cultureNote");
+
+    dom.brandText.value = brandText;
+    dom.episodeNumber.value = episodeNumber;
+    difficulty = importedDifficulty;
+    [dom.review1, dom.review2, dom.review3].forEach((input, index) => {
+      input.value = reviews[index] || "";
+    });
+    dom.cultureNote.value = cultureNote;
+    words.splice(0, words.length, ...importedWords);
+    grammars.splice(0, grammars.length, ...importedGrammars);
+    dom.qrImage.value = "";
+    handleQrUpload(null);
+
+    renderDifficultyStars();
+    renderWordEntries();
+    renderGrammarEntries();
+    updatePreview();
+    dom.handoutJsonStatus.textContent = `${file.name} 파일을 적용했습니다.`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "알 수 없는 오류가 발생했습니다.";
+    dom.handoutJsonStatus.textContent = `JSON 파일을 적용하지 못했습니다: ${message}`;
+    dom.handoutJsonFile.setAttribute("aria-invalid", "true");
+  } finally {
+    dom.handoutJsonFile.value = "";
+  }
+}
+
 function bindEvents() {
+  dom.handoutJsonFile.addEventListener("change", () => {
+    handleHandoutJsonUpload(dom.handoutJsonFile.files[0]);
+  });
+
   [dom.brandText, dom.episodeNumber, dom.review1, dom.review2, dom.review3, dom.cultureNote].forEach(
     (input) => {
       input.addEventListener("input", updatePreview);
