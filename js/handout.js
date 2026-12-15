@@ -27,9 +27,11 @@ const dom = {
   cultureNote: document.getElementById("cultureNote"),
   qrImage: document.getElementById("qrImage"),
 
-  handout: document.getElementById("handout"),
+  handoutPreviewRoot: document.getElementById("handoutPreviewRoot"),
   previewBrand: document.getElementById("previewBrand"),
+  previewBrandSecond: document.getElementById("previewBrandSecond"),
   previewEpisode: document.getElementById("previewEpisode"),
+  previewEpisodeSecond: document.getElementById("previewEpisodeSecond"),
   previewDifficulty: document.getElementById("previewDifficulty"),
   previewDifficultyStars: document.getElementById("previewDifficultyStars"),
   previewWordsSection: document.getElementById("previewWordsSection"),
@@ -37,7 +39,6 @@ const dom = {
   previewWords: document.getElementById("previewWords"),
   previewGrammarsSection: document.getElementById("previewGrammarsSection"),
   previewGrammars: document.getElementById("previewGrammars"),
-  previewReviewDivider: document.getElementById("previewReviewDivider"),
   previewReviewSection: document.getElementById("previewReviewSection"),
   previewReviewList: document.getElementById("previewReviewList"),
   previewCultureDivider: document.getElementById("previewCultureDivider"),
@@ -594,7 +595,10 @@ function updatePreview() {
   const brandText = dom.brandText.value.trim();
   dom.previewBrand.textContent = brandText;
   dom.previewBrand.hidden = !brandText;
+  dom.previewBrandSecond.textContent = brandText;
+  dom.previewBrandSecond.hidden = !brandText;
   dom.previewEpisode.textContent = formatEpisodeNumber(dom.episodeNumber.value);
+  dom.previewEpisodeSecond.textContent = dom.previewEpisode.textContent;
 
   renderPreviewDifficulty();
   renderPreviewWords();
@@ -621,8 +625,7 @@ function updatePreviewSections() {
   dom.previewWordsSection.hidden = !hasWords;
   dom.previewGrammarsSection.hidden = !hasGrammars;
   dom.previewWordsDivider.hidden = !hasWords || !hasGrammars;
-  dom.previewReviewDivider.hidden = !hasReviews || !(hasWords || hasGrammars);
-  dom.previewCultureDivider.hidden = !(hasWords || hasGrammars || hasReviews) || !hasCulture;
+  dom.previewCultureDivider.hidden = !hasReviews || !hasCulture;
 }
 
 /* ==========================================================================
@@ -656,20 +659,31 @@ async function ensureFontsReady() {
 }
 
 /**
- * PDF 캡처용 오프스크린 노드를 만든다 (transform 없이 794×1123 그대로 렌더)
+ * PDF 캡처용 오프스크린 노드를 만든다 (transform 없이 A4 2페이지를 렌더)
  * @returns {{ wrapper: HTMLElement, node: HTMLElement }}
  */
 function createExportClone() {
-  const source = dom.handout;
+  const source = dom.handoutPreviewRoot;
   const wrapper = document.createElement("div");
   wrapper.setAttribute("aria-hidden", "true");
   wrapper.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:794px;height:1123px;overflow:visible;pointer-events:none;z-index:-1;";
+    "position:fixed;left:-10000px;top:0;width:794px;overflow:visible;pointer-events:none;z-index:-1;";
 
   const node = source.cloneNode(true);
   node.removeAttribute("id");
   node.style.cssText =
-    "position:static;transform:none;left:auto;top:auto;width:794px;height:1123px;margin:0;overflow:hidden;";
+    "display:flex;flex-direction:column;gap:0;position:static;transform:none;width:794px;margin:0;overflow:visible;";
+  const pageHeight = Math.floor(794 * 2 * 297 / 210) / 2;
+  node.querySelectorAll(".handout-page").forEach((page) => {
+    page.style.width = "794px";
+    page.style.height = `${pageHeight}px`;
+    page.style.minHeight = `${pageHeight}px`;
+    page.style.maxHeight = `${pageHeight}px`;
+    page.style.aspectRatio = "auto";
+    page.style.flex = "0 0 auto";
+    page.style.breakAfter = "auto";
+    page.style.pageBreakAfter = "auto";
+  });
 
   wrapper.appendChild(node);
   document.body.appendChild(wrapper);
@@ -708,6 +722,7 @@ async function exportPdf() {
         margin: 0,
         filename: generateFilename(),
         image: { type: "jpeg", quality: 0.98 },
+        pagebreak: { mode: [] },
         html2canvas: {
           scale: 2,
           useCORS: true,
@@ -719,15 +734,6 @@ async function exportPdf() {
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       })
       .from(node)
-      .toPdf()
-      .get("pdf")
-      .then((pdf) => {
-        /* html2pdf.js가 반올림 오차로 만드는 얇은 여분 페이지 제거 */
-        const totalPages = pdf.internal.getNumberOfPages();
-        for (let i = totalPages; i > 1; i -= 1) {
-          pdf.deletePage(i);
-        }
-      })
       .save();
   } catch (err) {
     console.error("PDF export failed:", err);

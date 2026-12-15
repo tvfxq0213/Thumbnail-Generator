@@ -132,51 +132,60 @@
     </section>
 
     <section class="panel panel--preview" aria-labelledby="previewTitle">
-      <h2 class="panel__title" id="previewTitle">미리보기 (A4)</h2>
+      <h2 class="panel__title" id="previewTitle">미리보기 (2페이지 A4)</h2>
       <div class="preview preview--a4">
         <div class="a4-scale">
-          <article class="a4-page" id="handout" aria-label="핸드아웃 미리보기">
-            <header class="a4-page__header">
-              <div class="a4-page__header-top">
-                <span class="a4-page__brand" id="previewBrand">NHK EASY NEWS</span>
-                <span class="a4-page__episode" id="previewEpisode"></span>
-              </div>
-              <div class="a4-page__difficulty" id="previewDifficulty" hidden>
-                <span class="a4-page__difficulty-label">오늘의 난이도</span>
-                <span class="a4-page__difficulty-stars" id="previewDifficultyStars"></span>
-              </div>
-            </header>
+          <div class="handout-pages" id="handoutPreviewRoot" aria-label="핸드아웃 미리보기">
+            <article class="a4-page handout-page" id="handoutPageOne" aria-label="핸드아웃 1페이지">
+              <header class="a4-page__header">
+                <div class="a4-page__header-top">
+                  <span class="a4-page__brand" id="previewBrand">NHK EASY NEWS</span>
+                  <span class="a4-page__episode" id="previewEpisode"></span>
+                </div>
+                <div class="a4-page__difficulty" id="previewDifficulty" hidden>
+                  <span class="a4-page__difficulty-label">오늘의 난이도</span>
+                  <span class="a4-page__difficulty-stars" id="previewDifficultyStars"></span>
+                </div>
+              </header>
 
-            <section class="a4-section" id="previewWordsSection">
-              <h3 class="a4-section__title">오늘의 핵심 단어</h3>
-              <div id="previewWords"></div>
-            </section>
+              <section class="a4-section" id="previewWordsSection">
+                <h3 class="a4-section__title">오늘의 핵심 단어</h3>
+                <div id="previewWords"></div>
+              </section>
 
-            <hr class="a4-divider" id="previewWordsDivider">
+              <hr class="a4-divider" id="previewWordsDivider">
 
-            <section class="a4-section" id="previewGrammarsSection">
-              <h3 class="a4-section__title">문법</h3>
-              <div id="previewGrammars"></div>
-            </section>
+              <section class="a4-section" id="previewGrammarsSection">
+                <h3 class="a4-section__title">문법</h3>
+                <div id="previewGrammars"></div>
+              </section>
+            </article>
 
-            <hr class="a4-divider" id="previewReviewDivider">
+            <article class="a4-page handout-page" id="handoutPageTwo" aria-label="핸드아웃 2페이지">
+              <header class="a4-page__header">
+                <div class="a4-page__header-top">
+                  <span class="a4-page__brand" id="previewBrandSecond">NHK EASY NEWS</span>
+                  <span class="a4-page__episode" id="previewEpisodeSecond"></span>
+                </div>
+              </header>
 
-            <section class="a4-section" id="previewReviewSection">
-              <h3 class="a4-section__title">오늘의 핵심 문장</h3>
-              <ol class="a4-review" id="previewReviewList"></ol>
-            </section>
+              <section class="a4-section" id="previewReviewSection">
+                <h3 class="a4-section__title">오늘의 핵심 문장</h3>
+                <ol class="a4-review" id="previewReviewList"></ol>
+              </section>
 
-            <hr class="a4-divider" id="previewCultureDivider">
+              <hr class="a4-divider" id="previewCultureDivider">
 
-            <section class="a4-section" id="previewCultureSection">
-              <h3 class="a4-section__title">일본 문화 알아보기</h3>
-              <p class="a4-field__value a4-field__value--standalone" id="previewCultureNote"></p>
-            </section>
+              <section class="a4-section" id="previewCultureSection">
+                <h3 class="a4-section__title">일본 문화 알아보기</h3>
+                <p class="a4-field__value a4-field__value--standalone" id="previewCultureNote"></p>
+              </section>
 
-            <img class="a4-qr" id="previewQr" alt="블로그 QR 코드" hidden>
+              <img class="a4-qr" id="previewQr" alt="블로그 QR 코드" hidden>
 
-            <p class="copyright">날개공방 : <a href="https://blog.naver.com/alas0213/">https://blog.naver.com/alas0213/</a> </p>
-          </article>
+              <p class="copyright">날개공방 : <a href="https://blog.naver.com/alas0213/">https://blog.naver.com/alas0213/</a> </p>
+            </article>
+          </div>
         </div>
       </div>
     </section>

@@ -123,6 +123,23 @@
   padding: 1.5rem;
 }
 
+.handout-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  align-items: center;
+}
+
+.handout-page {
+  break-after: page;
+}
+
+.handout-page + .handout-page {
+  page-break-after: always;
+  break-after: page;
+}
+
 .a4-scale {
   width: 100%;
   max-width: 794px;
